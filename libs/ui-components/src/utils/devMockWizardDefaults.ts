@@ -17,9 +17,6 @@ import { getInitialValues as getImageBuildInitialValues } from '../components/Im
 export const getDevMockCockpitOnsiteSetupInitialValues = (): CockpitOnsiteSetupValues => ({
   ...defaultCockpitOnsiteSetupValues,
   hostname: 'localhost',
-  description: 'Edge node — plant floor rack 2',
-  labels: 'site=plant-a\nrole=edge',
-  flightControlEndpoint: 'https://flightctl.example.com',
 });
 
 export const getDevMockImageBuildInitialValues = (): ImageBuildFormValues => ({

@@ -1,0 +1,54 @@
+/**
+ * FormGroup + InputGroupHeading field spacing (aligned with PatternFly form tokens).
+ *
+ * Heading → control: 8px (sm) — PF FormGroup isStack grid gap, or margin below label when not stacked.
+ * Radio → radio: 8px (sm) — stacked options within one group.
+ * Control → helper text: 4px (xs) — PF FormGroup isStack (8px grid gap + helper margin adjustment).
+ * Between fields: 24px (lg) — use .fctl-form-group-field-stack.
+ * Helper → action button: 16px (md) — .fctl-form-group-field__action.
+ * Repeatable row → add link: 8px (sm) — .fctl-cockpit-label-field-add-action (PF group vertical gap).
+ *
+ * Use FormGroup isStack (see OnsiteFormFieldGroup) inside <Form> for control + helper fields.
+ */
+
+.fctl-form-group-field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-t--global--spacer--lg);
+}
+
+.fctl-cockpit-interface-shell .pf-v6-c-form__group-control.pf-m-stack > .pf-v6-c-form__label,
+.fctl-form-group-field > .pf-v6-c-form__group-control.pf-m-stack > .pf-v6-c-form__label {
+  margin-block-end: 0;
+}
+
+.fctl-cockpit-interface-shell .pf-v6-c-form__group-control:not(.pf-m-stack) > .pf-v6-c-form__label,
+.fctl-form-group-field > .pf-v6-c-form__group-control:not(.pf-m-stack) > .pf-v6-c-form__label {
+  margin-block-end: var(--pf-t--global--spacer--sm);
+}
+
+.fctl-cockpit-interface-shell
+  .pf-v6-c-form__group:not(.fctl-cockpit-label-field-row__field)
+  > .pf-v6-c-form__group-control
+  > .pf-v6-c-radio
+  + .pf-v6-c-radio,
+.fctl-form-group-field > .pf-v6-c-form__group-control > .pf-v6-c-radio + .pf-v6-c-radio {
+  margin-block-start: var(--pf-t--global--spacer--sm);
+}
+
+.fctl-form-group-field__action {
+  margin-block-start: var(--pf-t--global--spacer--md);
+}
+
+.fctl-inline-label-with-help {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--pf-t--global--spacer--xs);
+}
+
+.fctl-inline-label-with-help .pf-v6-c-button.pf-m-plain {
+  margin: 0;
+  min-height: 0;
+  padding-block: 0;
+  padding-inline: 0;
+}

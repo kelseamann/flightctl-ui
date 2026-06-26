@@ -1,6 +1,8 @@
 /** Default Cockpit URL when the device exposes a temporary setup access point. */
 export const MOCK_DEVICE_COCKPIT_URL = 'http://192.168.100.1:9090';
 
+export const MOCK_FLIGHT_CONTROL_CONSOLE_URL = 'https://flightctl.example.com';
+
 export const MOCK_SETUP_ETHERNET_CIDR = '192.168.100.1/24';
 
 export const MOCK_SETUP_WIFI_SSID = 'flightctl-a1b2c3d4';
