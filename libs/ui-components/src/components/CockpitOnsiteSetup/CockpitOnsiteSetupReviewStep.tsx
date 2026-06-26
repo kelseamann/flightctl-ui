@@ -18,6 +18,8 @@ import {
   Title,
   useWizardContext,
 } from '@patternfly/react-core';
+import { CheckCircleIcon } from '@patternfly/react-icons/dist/js/icons/check-circle-icon';
+import { TimesCircleIcon } from '@patternfly/react-icons/dist/js/icons/times-circle-icon';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { isDevMockApi } from '../../utils/devMock';
@@ -33,19 +35,37 @@ type CockpitOnsiteSetupReviewStepProps = {
   values: CockpitOnsiteSetupValues;
 };
 
+type TestResultState = 'idle' | 'testing' | 'passed' | 'failed';
+
+const getEffectiveTestState = (
+  item: CockpitOnsiteSetupReviewItem,
+  reviewTestState: TestResultState,
+): TestResultState => {
+  if (reviewTestState === 'testing' || reviewTestState === 'passed' || reviewTestState === 'failed') {
+    return reviewTestState;
+  }
+  return item.stepTestResult ?? 'idle';
+};
+
 const CockpitOnsiteSetupReviewField = ({
   item,
-  isTesting,
+  testState,
   onTestConnection,
   testConnectionLabel,
-  availableLabel,
+  passedLabel,
+  failedLabel,
 }: {
   item: CockpitOnsiteSetupReviewItem;
-  isTesting: boolean;
+  testState: TestResultState;
   onTestConnection: (itemId: string) => void;
   testConnectionLabel: string;
-  availableLabel: string;
-}) => (
+  passedLabel: string;
+  failedLabel: string;
+}) => {
+  const effectiveTestState = getEffectiveTestState(item, testState);
+  const showTestButton = item.testable && !item.stepTestResult && effectiveTestState === 'idle';
+
+  return (
   <DescriptionListGroup>
     <DescriptionListTerm>{item.label}</DescriptionListTerm>
     <DescriptionListDescription>
@@ -58,20 +78,29 @@ const CockpitOnsiteSetupReviewField = ({
         <FlexItem style={{ minWidth: 0, wordBreak: 'break-word' }}>
           <Flex alignItems={{ default: 'alignItemsCenter' }} gap={{ default: 'gapSm' }} flexWrap={{ default: 'wrap' }}>
             <FlexItem>{item.value}</FlexItem>
-            {item.availabilityVerified ? (
+            {effectiveTestState === 'passed' && (
               <FlexItem>
-                <Label color="green">{availableLabel}</Label>
+                <Label color="green" icon={<CheckCircleIcon />}>
+                  {passedLabel}
+                </Label>
               </FlexItem>
-            ) : null}
+            )}
+            {effectiveTestState === 'failed' && (
+              <FlexItem>
+                <Label color="red" icon={<TimesCircleIcon />}>
+                  {failedLabel}
+                </Label>
+              </FlexItem>
+            )}
           </Flex>
         </FlexItem>
-        {item.testable && (
+        {showTestButton && (
           <FlexItem flex={{ default: 'flexNone' }}>
             <Button
               variant="link"
               isInline
-              isLoading={isTesting}
-              isDisabled={isTesting}
+              isLoading={testState === 'testing'}
+              isDisabled={testState === 'testing'}
               onClick={() => onTestConnection(item.id)}
             >
               {testConnectionLabel}
@@ -81,23 +110,26 @@ const CockpitOnsiteSetupReviewField = ({
       </Flex>
     </DescriptionListDescription>
   </DescriptionListGroup>
-);
+  );
+};
 
 const CockpitOnsiteSetupReviewSectionCard = ({
   section,
-  testingItemId,
+  testResults,
   onTestConnection,
   onEdit,
   testConnectionLabel,
-  availableLabel,
+  passedLabel,
+  failedLabel,
   editLabel,
 }: {
   section: CockpitOnsiteSetupReviewSection;
-  testingItemId: string | null;
+  testResults: Record<string, TestResultState>;
   onTestConnection: (itemId: string) => void;
   onEdit: (stepId: CockpitOnsiteSetupReviewSection['id']) => void;
   testConnectionLabel: string;
-  availableLabel: string;
+  passedLabel: string;
+  failedLabel: string;
   editLabel: string;
 }) => (
   <Card className="fctl-cockpit-review-card" isCompact>
@@ -125,10 +157,11 @@ const CockpitOnsiteSetupReviewSectionCard = ({
           <CockpitOnsiteSetupReviewField
             key={item.id}
             item={item}
-            isTesting={testingItemId === item.id}
+            testState={testResults[item.id] ?? 'idle'}
             onTestConnection={onTestConnection}
             testConnectionLabel={testConnectionLabel}
-            availableLabel={availableLabel}
+            passedLabel={passedLabel}
+            failedLabel={failedLabel}
           />
         ))}
       </DescriptionList>
@@ -139,14 +172,18 @@ const CockpitOnsiteSetupReviewSectionCard = ({
 const CockpitOnsiteSetupReviewStep = ({ values }: CockpitOnsiteSetupReviewStepProps) => {
   const { t } = useTranslation();
   const { goToStepById } = useWizardContext();
-  const [testingItemId, setTestingItemId] = React.useState<string | null>(null);
+  const [testResults, setTestResults] = React.useState<Record<string, TestResultState>>({});
+  const testCountRef = React.useRef<Record<string, number>>({});
   const sections = React.useMemo(() => buildCockpitOnsiteSetupReviewSections(values, t), [t, values]);
 
   const handleTestConnection = React.useCallback((itemId: string) => {
-    setTestingItemId(itemId);
+    setTestResults((prev) => ({ ...prev, [itemId]: 'testing' }));
     const delay = isDevMockApi() ? 800 : 1200;
     window.setTimeout(() => {
-      setTestingItemId((current) => (current === itemId ? null : current));
+      const count = (testCountRef.current[itemId] ?? 0) + 1;
+      testCountRef.current[itemId] = count;
+      const result: TestResultState = count % 3 === 2 ? 'failed' : 'passed';
+      setTestResults((prev) => (prev[itemId] === 'testing' ? { ...prev, [itemId]: result } : prev));
     }, delay);
   }, []);
 
@@ -170,7 +207,7 @@ const CockpitOnsiteSetupReviewStep = ({ values }: CockpitOnsiteSetupReviewStepPr
           className="fctl-cockpit-review-apply-warning"
         >
           {t(
-            'Connection cannot be guaranteed after you continue. If something goes wrong, you will need to restart onboarding from the beginning. If enrollment succeeds, you will see a new enrollment request in your Flight Control UI for this device.',
+            'Connection cannot be guaranteed after you continue. If something goes wrong, you will need to restart onboarding from the beginning. If enrollment succeeds, you can expect an enrollment request to appear under Devices pending approval in Flight Control.',
           )}
         </Alert>
       </StackItem>
@@ -180,11 +217,12 @@ const CockpitOnsiteSetupReviewStep = ({ values }: CockpitOnsiteSetupReviewStepPr
             <CockpitOnsiteSetupReviewSectionCard
               key={section.id}
               section={section}
-              testingItemId={testingItemId}
+              testResults={testResults}
               onTestConnection={handleTestConnection}
               onEdit={handleEditSection}
               testConnectionLabel={t('Test connection')}
-              availableLabel={t('Available')}
+              passedLabel={t('Passed')}
+              failedLabel={t('Failed')}
               editLabel={t('Edit')}
             />
           ))}

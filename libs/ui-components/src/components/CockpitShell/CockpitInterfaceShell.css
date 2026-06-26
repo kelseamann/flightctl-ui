@@ -100,6 +100,8 @@
 }
 
 .fctl-cockpit-interface-shell__main {
+  container-name: fctl-cockpit-wizard-host;
+  container-type: inline-size;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -108,7 +110,35 @@
   overflow: hidden;
 }
 
-/* PatternFly wizard inside Cockpit shell */
+/* Collapse wizard nav when Cockpit main area is narrow, even if viewport is desktop width. */
+@container fctl-cockpit-wizard-host (max-width: 64rem) {
+  .fctl-cockpit-interface-shell .pf-v6-c-wizard__toggle {
+    display: flex;
+  }
+
+  .fctl-cockpit-interface-shell .pf-v6-c-wizard__nav {
+    display: none;
+  }
+
+  .fctl-cockpit-interface-shell .pf-v6-c-wizard__nav.pf-m-expanded {
+    display: block;
+    z-index: var(--pf-t--global--z-index--md);
+  }
+
+  .fctl-cockpit-interface-shell .pf-v6-c-wizard__outer-wrap {
+    overflow: visible;
+    padding-inline-start: 0;
+  }
+
+  .fctl-cockpit-interface-shell .pf-v6-c-wizard:has(.pf-v6-c-wizard__nav.pf-m-expanded) {
+    overflow: visible;
+  }
+
+  .fctl-cockpit-interface-shell .pf-v6-c-wizard__inner-wrap {
+    position: relative;
+  }
+}
+
 .fctl-cockpit-interface-shell .pf-v6-c-wizard {
   --pf-v6-c-wizard--BackgroundColor: transparent;
   --pf-v6-c-wizard--Height: 100%;

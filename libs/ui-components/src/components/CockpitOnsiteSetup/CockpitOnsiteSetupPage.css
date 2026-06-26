@@ -94,10 +94,6 @@ body:has(.fctl-cockpit-onsite-setup-page) {
   flex: 0 0 auto;
 }
 
-.fctl-cockpit-network-step__http-proxy-section {
-  padding-bottom: 12rem;
-}
-
 .fctl-cockpit-step-page-title + .fctl-cockpit-step-section-title,
 .fctl-cockpit-step-page-title + .fctl-cockpit-step-description,
 .fctl-cockpit-step-section-title + .fctl-cockpit-step-description {
@@ -131,7 +127,13 @@ body:has(.fctl-cockpit-onsite-setup-page) {
 .fctl-cockpit-proxy-grid {
   column-gap: var(--pf-t--global--spacer--md);
   display: grid;
-  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr) minmax(4.5rem, 6rem) 2.25rem;
+  grid-template-columns:
+    minmax(7rem, 9rem)
+    minmax(0, 1fr)
+    minmax(4.5rem, 6rem)
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    2.25rem;
   row-gap: var(--pf-t--global--spacer--sm);
 }
 
@@ -147,74 +149,74 @@ body:has(.fctl-cockpit-onsite-setup-page) {
 .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--protocol {
   align-self: end;
   grid-column: 1;
-  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--hostname {
   align-self: end;
   grid-column: 2;
-  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--port {
   align-self: end;
   grid-column: 3;
-  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--username {
   align-self: end;
-  grid-column: 1;
-  grid-row: calc(3 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-column: 4;
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--password {
   align-self: end;
-  grid-column: 2 / 4;
-  grid-row: calc(3 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-column: 5;
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-header-row__remove-spacer {
-  grid-column: 4;
-  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5) / span 4;
+  grid-column: 6;
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 3) / span 2;
   width: 2.25rem;
 }
 
 .fctl-cockpit-proxy-field-row__cell--protocol:not(.fctl-cockpit-proxy-field-header-row__cell) {
   grid-column: 1;
-  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-row__cell--hostname:not(.fctl-cockpit-proxy-field-header-row__cell) {
   grid-column: 2;
-  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-row__cell--port:not(.fctl-cockpit-proxy-field-header-row__cell) {
   grid-column: 3;
-  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-row__cell--username:not(.fctl-cockpit-proxy-field-header-row__cell) {
-  grid-column: 1;
-  grid-row: calc(4 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-column: 4;
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-row__cell--password:not(.fctl-cockpit-proxy-field-header-row__cell) {
-  grid-column: 2 / 4;
-  grid-row: calc(4 + var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-column: 5;
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 3);
 }
 
 .fctl-cockpit-proxy-field-row__remove {
   align-self: center;
-  grid-column: 4;
-  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5) / span 3;
+  grid-column: 6;
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 3);
   justify-self: center;
 }
 
 .fctl-cockpit-proxy-entry-divider {
   grid-column: 1 / -1;
-  grid-row: calc(var(--fctl-cockpit-proxy-entry-index) * 5);
+  grid-row: calc(var(--fctl-cockpit-proxy-entry-index) * 3);
   margin-block: var(--pf-t--global--spacer--md) 0;
 }
 

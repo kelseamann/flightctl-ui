@@ -22,6 +22,7 @@ const AddDeviceModal = ({ onClose }: { onClose: VoidFunction }) => {
   const { t } = useTranslation();
   const { isFirstBootCustomizationBranch } = useUxBranch();
   const addNewDevicesLink = useAppLinks('addNewDevice');
+  const tokenDocLink = useAppLinks('addNewDevice');
 
   const legacySteps = [
     t('Request an enrollment certificate for your device'),
@@ -30,42 +31,51 @@ const AddDeviceModal = ({ onClose }: { onClose: VoidFunction }) => {
     t('Boot your device into the OS disk image'),
   ];
 
+  const firstBootSteps: React.ReactNode[] = [
+    <>
+      {t(
+        'Request an enrollment certificate for your device. Instructions for finding your token in Flight Control are coming soon.',
+      )}
+      <div className="pf-v6-u-mt-sm">
+        <LearnMoreLink link={tokenDocLink} text={t('Where can I get my token?')} />
+      </div>
+    </>,
+    t('Boot your device into the OS disk image'),
+    <>
+      {t(
+        "If this is the device's first boot, open Cockpit on the device from a browser on your phone or laptop.",
+      )}
+      <div className="pf-v6-u-mt-sm">
+        <strong>{t('Cockpit on the device')}</strong>
+        <div className="pf-v6-u-mt-sm pf-v6-u-font-family-monospace pf-v6-u-color-200">
+          https://&lt;device-host&gt;/cockpit
+        </div>
+      </div>
+      <div className="pf-v6-u-mt-sm pf-v6-u-color-200">
+        {t('Ensure you have network access to Cockpit on the device before starting onboarding.')}
+      </div>
+    </>,
+    t('Complete onsite onboarding in Cockpit using your enrollment token'),
+    t(
+      'After Apply and enroll, expect an enrollment request under Devices pending approval in Flight Control.',
+    ),
+  ];
+
+  const steps = isFirstBootCustomizationBranch ? firstBootSteps : legacySteps;
+
   return (
     <Modal variant="small" onClose={onClose} isOpen>
       <ModalHeader title={t('Add devices')} />
       <ModalBody>
         <Stack hasGutter>
-          {isFirstBootCustomizationBranch ? (
-            <>
-              <StackItem>
-                {t(
-                  'Onboard the device in Cockpit before it appears in Devices pending approval. Open Device Onboarding on the device from a browser on your phone or laptop.',
-                )}
-              </StackItem>
-              <StackItem>
-                <strong>{t('Cockpit on the device')}</strong>
-                <div className="pf-v6-u-mt-sm pf-v6-u-font-family-monospace pf-v6-u-color-200">
-                  https://&lt;device-host&gt;/cockpit
-                </div>
-              </StackItem>
-              <StackItem>
-                {t(
-                  'Ensure you have network access to Cockpit on the device before starting onboarding.',
-                )}
-              </StackItem>
-            </>
-          ) : (
-            <>
-              <StackItem>{t('You can add devices following these steps:')}</StackItem>
-              <StackItem>
-                <List component={ListComponent.ol} type={OrderType.number}>
-                  {legacySteps.map((step) => (
-                    <ListItem key={step}>{step}</ListItem>
-                  ))}
-                </List>
-              </StackItem>
-            </>
-          )}
+          <StackItem>{t('You can add devices following these steps:')}</StackItem>
+          <StackItem>
+            <List component={ListComponent.ol} type={OrderType.number}>
+              {steps.map((step, index) => (
+                <ListItem key={index}>{step}</ListItem>
+              ))}
+            </List>
+          </StackItem>
           <StackItem>
             <LearnMoreLink link={addNewDevicesLink} text={t('Learn more about adding devices')} />
           </StackItem>

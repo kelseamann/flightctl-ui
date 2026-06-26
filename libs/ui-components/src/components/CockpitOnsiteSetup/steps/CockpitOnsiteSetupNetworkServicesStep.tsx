@@ -6,6 +6,8 @@ import {
   FormHelperText,
   HelperText,
   HelperTextItem,
+  InputGroup,
+  InputGroupItem,
   MenuToggle,
   MenuToggleElement,
   Select,
@@ -15,23 +17,60 @@ import {
   TextInput,
   Title,
 } from '@patternfly/react-core';
+import { CheckIcon } from '@patternfly/react-icons/dist/js/icons/check-icon';
+import { ExclamationCircleIcon } from '@patternfly/react-icons/dist/js/icons/exclamation-circle-icon';
 import PlusCircleIcon from '@patternfly/react-icons/dist/js/icons/plus-circle-icon';
 import MinusCircleIcon from '@patternfly/react-icons/dist/js/icons/minus-circle-icon';
 
 import { useTranslation } from '../../../hooks/useTranslation';
 import InputGroupHeading from '../../common/InputGroupHeading';
 import { FCTL_FORM_GROUP_FIELD_STACK_CLASS, FCTL_LABEL_FIELD_ADD_ACTION_CLASS } from '../../common/fctlFormGroupField';
+import OptionalFeatureSwitch from '../OptionalFeatureSwitch';
+import {
+  getHttpProxyReachabilityValidated,
+  getNextHttpProxyReachabilityState,
+} from '../cockpitOnsiteSetupHttpProxyReachability';
 import { createEmptyProxyEntry, getNextProxyProtocol, getProxyProtocolLabel } from '../cockpitOnsiteSetupProxy';
-import type { ProxyProtocolKind } from '../types';
+import type { HttpProxyReachabilityState, ProxyProtocolKind } from '../types';
 import type { CockpitOnsiteSetupStepProps } from './CockpitOnsiteSetupStepProps';
+
+const hasRequiredValue = (value: string): boolean => value.trim().length > 0;
+
+const isProxyEntryComplete = (entry: CockpitOnsiteSetupStepProps['values']['proxyEntries'][number]): boolean =>
+  hasRequiredValue(entry.hostname) &&
+  hasRequiredValue(entry.port) &&
+  hasRequiredValue(entry.username) &&
+  hasRequiredValue(entry.password);
 
 const CockpitOnsiteSetupNetworkServicesStep = ({ values, onChange }: CockpitOnsiteSetupStepProps) => {
   const { t } = useTranslation();
   const [openProxyProtocolIndex, setOpenProxyProtocolIndex] = React.useState<number | null>(null);
 
+  const resetHttpProxyReachabilityPatch = () =>
+    values.httpProxyReachability !== 'idle' ? { httpProxyReachability: 'idle' as const } : {};
+
+  const hasConfiguredProxy =
+    values.httpProxyEnabled && values.proxyEntries.some(isProxyEntryComplete);
+  const canTestHttpProxy = hasConfiguredProxy && hasRequiredValue(values.httpProxyTestUrl);
+
+  const handleHttpProxySwitch = (enabled: boolean) => {
+    if (enabled) {
+      onChange({ httpProxyEnabled: true });
+      return;
+    }
+    onChange({
+      httpProxyEnabled: false,
+      proxyEntries: [createEmptyProxyEntry('HTTP')],
+      proxyBypass: 'localhost,127.0.0.1,::1',
+      httpProxyTestUrl: '',
+      httpProxyReachability: 'idle',
+    });
+  };
+
   const updateProxyEntry = (index: number, patch: Partial<(typeof values.proxyEntries)[number]>) => {
     onChange({
       proxyEntries: values.proxyEntries.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)),
+      ...resetHttpProxyReachabilityPatch(),
     });
   };
 
@@ -50,6 +89,7 @@ const CockpitOnsiteSetupNetworkServicesStep = ({ values, onChange }: CockpitOnsi
   const addProxyEntry = () => {
     onChange({
       proxyEntries: [...values.proxyEntries, createEmptyProxyEntry(getNextProxyProtocol(values.proxyEntries))],
+      ...resetHttpProxyReachabilityPatch(),
     });
   };
 
@@ -57,10 +97,14 @@ const CockpitOnsiteSetupNetworkServicesStep = ({ values, onChange }: CockpitOnsi
     if (index === 0) {
       onChange({
         proxyEntries: values.proxyEntries.map((entry, i) => (i === 0 ? createEmptyProxyEntry(entry.protocol) : entry)),
+        ...resetHttpProxyReachabilityPatch(),
       });
       return;
     }
-    onChange({ proxyEntries: values.proxyEntries.filter((_, i) => i !== index) });
+    onChange({
+      proxyEntries: values.proxyEntries.filter((_, i) => i !== index),
+      ...resetHttpProxyReachabilityPatch(),
+    });
     setOpenProxyProtocolIndex((current) => {
       if (current === null) {
         return null;
@@ -92,6 +136,73 @@ const CockpitOnsiteSetupNetworkServicesStep = ({ values, onChange }: CockpitOnsi
       return;
     }
     onChange({ ntpServerHostnames: values.ntpServerHostnames.filter((_, i) => i !== index) });
+  };
+
+  const handleHttpProxyTestUrlChange = (_event: React.FormEvent<HTMLInputElement>, testUrl: string) => {
+    onChange({
+      httpProxyTestUrl: testUrl,
+      ...resetHttpProxyReachabilityPatch(),
+    });
+  };
+
+  const handleTestHttpProxy = () => {
+    onChange({
+      httpProxyReachability: getNextHttpProxyReachabilityState(values.httpProxyReachability),
+    });
+  };
+
+  const renderHttpProxyHelperText = (state: HttpProxyReachabilityState) => {
+    switch (state) {
+      case 'success':
+        return (
+          <HelperTextItem variant="success" icon={<CheckIcon aria-hidden />}>
+            {t('The proxy can reach this URL on the public internet.')}
+          </HelperTextItem>
+        );
+      case 'authFailed':
+        return (
+          <HelperTextItem variant="error" icon={<ExclamationCircleIcon aria-hidden />}>
+            {t('The proxy rejected these credentials.')}
+          </HelperTextItem>
+        );
+      case 'unreachable':
+        return (
+          <HelperTextItem variant="error" icon={<ExclamationCircleIcon aria-hidden />}>
+            {t('Unable to reach this URL through the proxy. Check the hostname, port, and bypass list.')}
+          </HelperTextItem>
+        );
+      default:
+        if (!values.httpProxyEnabled) {
+          return (
+            <HelperTextItem>
+              {t('Turn on HTTP proxy to configure proxy settings and run this test.')}
+            </HelperTextItem>
+          );
+        }
+        if (!hasConfiguredProxy) {
+          return (
+            <HelperTextItem>
+              {t('Configure the HTTP proxy above to enable testing.')}
+            </HelperTextItem>
+          );
+        }
+        if (!hasRequiredValue(values.httpProxyTestUrl)) {
+          return (
+            <HelperTextItem>
+              {t(
+                'Your device is not enrolled yet. Enter a public internet URL to test general internet access through the proxy, not your Flight Control endpoint.',
+              )}
+            </HelperTextItem>
+          );
+        }
+        return (
+          <HelperTextItem>
+            {t(
+              'Your device is not enrolled yet. Test general internet access through the proxy, not your Flight Control endpoint.',
+            )}
+          </HelperTextItem>
+        );
+    }
   };
 
   return (
@@ -149,11 +260,15 @@ const CockpitOnsiteSetupNetworkServicesStep = ({ values, onChange }: CockpitOnsi
       </StackItem>
 
       <StackItem className="fctl-cockpit-network-step__http-proxy-section">
-        <Title headingLevel="h3" size="md" className="fctl-cockpit-step-subsection-title">
-          {t('Configure HTTP Proxy')}
-        </Title>
-        <FormGroup fieldId="onsite-http-proxy" className="pf-v6-u-mt-md">
-          <div className="fctl-cockpit-proxy-grid">
+        <OptionalFeatureSwitch
+          fieldId="onsite-http-proxy-enabled"
+          headingId="onsite-http-proxy-enabled-heading"
+          label={t('HTTP proxy')}
+          isChecked={values.httpProxyEnabled}
+          onChange={handleHttpProxySwitch}
+        >
+          <FormGroup fieldId="onsite-http-proxy">
+            <div className="fctl-cockpit-proxy-grid">
             {values.proxyEntries.map((entry, index) => (
               <React.Fragment key={`proxy-entry-${index}`}>
                 {index > 0 ? (
@@ -293,29 +408,61 @@ const CockpitOnsiteSetupNetworkServicesStep = ({ values, onChange }: CockpitOnsi
           >
             {t('Add another proxy')}
           </Button>
-        </FormGroup>
-        <div className={`${FCTL_FORM_GROUP_FIELD_STACK_CLASS} fctl-cockpit-proxy-bypass`}>
-          <FormGroup fieldId="onsite-proxy-bypass" isStack>
-            <InputGroupHeading id="onsite-proxy-bypass-heading" isRequired>
-              {t('Bypass')}
-            </InputGroupHeading>
-            <TextInput
-              id="onsite-proxy-bypass"
-              aria-labelledby="onsite-proxy-bypass-heading"
-              required
-              value={values.proxyBypass}
-              onChange={(_e, v) => onChange({ proxyBypass: v })}
-              placeholder="localhost,127.0.0.1,::1"
-            />
-            <FormHelperText>
-              <HelperText>
-                <HelperTextItem>
-                  {t('Comma-separated list of hosts, domains or CIDRs that should bypass the proxy')}
-                </HelperTextItem>
-              </HelperText>
-            </FormHelperText>
           </FormGroup>
-        </div>
+          <div className={`${FCTL_FORM_GROUP_FIELD_STACK_CLASS} fctl-cockpit-proxy-bypass`}>
+            <FormGroup fieldId="onsite-proxy-bypass" isStack>
+              <InputGroupHeading id="onsite-proxy-bypass-heading" isRequired>
+                {t('Bypass')}
+              </InputGroupHeading>
+              <TextInput
+                id="onsite-proxy-bypass"
+                aria-labelledby="onsite-proxy-bypass-heading"
+                required
+                value={values.proxyBypass}
+                onChange={(_e, v) =>
+                  onChange({
+                    proxyBypass: v,
+                    ...resetHttpProxyReachabilityPatch(),
+                  })
+                }
+                placeholder="localhost,127.0.0.1,::1"
+              />
+              <FormHelperText>
+                <HelperText>
+                  <HelperTextItem>
+                    {t('Comma-separated list of hosts, domains or CIDRs that should bypass the proxy')}
+                  </HelperTextItem>
+                </HelperText>
+              </FormHelperText>
+            </FormGroup>
+
+            <Divider />
+
+            <FormGroup fieldId="onsite-http-proxy-test-url" isStack>
+              <InputGroupHeading id="onsite-http-proxy-test-url-heading">{t('Internet test URL')}</InputGroupHeading>
+              <InputGroup className="fctl-cockpit-ipv4-address-input-group">
+                <InputGroupItem isFill>
+                  <TextInput
+                    id="onsite-http-proxy-test-url"
+                    aria-labelledby="onsite-http-proxy-test-url-heading"
+                    value={values.httpProxyTestUrl}
+                    onChange={handleHttpProxyTestUrlChange}
+                    placeholder="https://www.redhat.com"
+                    validated={getHttpProxyReachabilityValidated(values.httpProxyReachability)}
+                  />
+                </InputGroupItem>
+                <InputGroupItem>
+                  <Button variant="secondary" onClick={handleTestHttpProxy} isDisabled={!canTestHttpProxy}>
+                    {t('Test')}
+                  </Button>
+                </InputGroupItem>
+              </InputGroup>
+              <FormHelperText>
+                <HelperText>{renderHttpProxyHelperText(values.httpProxyReachability)}</HelperText>
+              </FormHelperText>
+            </FormGroup>
+          </div>
+        </OptionalFeatureSwitch>
       </StackItem>
     </Stack>
   );

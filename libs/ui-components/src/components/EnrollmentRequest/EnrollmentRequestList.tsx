@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { TFunction } from 'react-i18next';
 import { Tbody } from '@patternfly/react-table';
-import { SelectList, SelectOption, ToolbarItem } from '@patternfly/react-core';
+import { SelectList, SelectOption, ToolbarItem, Content } from '@patternfly/react-core';
 import { MicrochipIcon } from '@patternfly/react-icons/dist/js/icons';
 
 import Table from '../Table/Table';
@@ -106,6 +106,13 @@ const EnrollmentRequestList = ({ refetchDevices, isStandalone }: EnrollmentReque
   return (
     <ListPage title={t('Devices pending approval')} headingLevel="h2">
       <ListPageBody error={error} loading={false}>
+        {isFirstBootCustomizationBranch ? (
+          <Content component="p" className="pf-v6-u-color-200 pf-v6-u-mb-md">
+            {t(
+              'After a device completes Apply and enroll in Cockpit, you can expect its enrollment request to appear here.',
+            )}
+          </Content>
+        ) : null}
         <EnrollmentRequestTableToolbar search={search} setSearch={setSearch} enrollments={pendingEnrollments}>
           {(canApprove || canDelete) && (
             <ToolbarItem>

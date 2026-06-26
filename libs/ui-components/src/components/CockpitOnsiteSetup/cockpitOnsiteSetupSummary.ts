@@ -32,12 +32,14 @@ export const getNetworkSummary = (values: CockpitOnsiteSetupValues, t: TFunction
   const configuredNtpServers = values.ntpServerHostnames.map((hostname) => hostname.trim()).filter(Boolean);
   const ntp = configuredNtpServers.length > 0 ? configuredNtpServers.join(', ') : t('No NTP servers configured');
 
-  const proxyParts = values.proxyEntries
-    .filter((entry) => entry.hostname.trim())
-    .map((entry) => {
-      const portSuffix = entry.port.trim() ? `:${entry.port.trim()}` : '';
-      return `${getProxyProtocolLabel(entry.protocol, t)}://${entry.hostname.trim()}${portSuffix}`;
-    });
+  const proxyParts = values.httpProxyEnabled
+    ? values.proxyEntries
+        .filter((entry) => entry.hostname.trim())
+        .map((entry) => {
+          const portSuffix = entry.port.trim() ? `:${entry.port.trim()}` : '';
+          return `${getProxyProtocolLabel(entry.protocol, t)}://${entry.hostname.trim()}${portSuffix}`;
+        })
+    : [];
   const proxy = proxyParts.length > 0 ? proxyParts.join(', ') : t('No proxy configured');
   return [connection, vlan, ipv4, ipv6, ntp, proxy].join(' · ');
 };

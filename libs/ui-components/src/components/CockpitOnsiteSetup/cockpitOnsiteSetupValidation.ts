@@ -1,5 +1,6 @@
 import { getEffectiveDeviceAlias } from './cockpitOnsiteSetupLabels';
 import { CockpitOnsiteSetupValues, LabelKeyValue, LabelMapping, ProxyEntry } from './types';
+import { isProxyEntryConfigured } from './cockpitOnsiteSetupProxy';
 
 const hasRequiredValue = (value: string): boolean => value.trim().length > 0;
 
@@ -72,12 +73,18 @@ export const isNetworkServicesStepValid = (values: CockpitOnsiteSetupValues): bo
     return false;
   }
 
-  if (!values.proxyEntries.every(isProxyEntryComplete)) {
-    return false;
-  }
+  if (values.httpProxyEnabled) {
+    if (!values.proxyEntries.some(isProxyEntryComplete)) {
+      return false;
+    }
 
-  if (!hasRequiredValue(values.proxyBypass)) {
-    return false;
+    if (!values.proxyEntries.every((entry) => !isProxyEntryConfigured(entry) || isProxyEntryComplete(entry))) {
+      return false;
+    }
+
+    if (!hasRequiredValue(values.proxyBypass)) {
+      return false;
+    }
   }
 
   return true;

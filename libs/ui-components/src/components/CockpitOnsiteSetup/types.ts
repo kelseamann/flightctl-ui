@@ -40,6 +40,8 @@ export type IpAddressAvailabilityState = 'idle' | 'success' | 'formatError' | 'c
 
 export type ServiceEndpointReachabilityState = 'idle' | 'success' | 'authFailed' | 'unreachable';
 
+export type HttpProxyReachabilityState = 'idle' | 'success' | 'authFailed' | 'unreachable';
+
 export type CockpitOnsiteSetupValues = {
   selectedNetworkInterface: string;
   vlanMode: VlanMode;
@@ -60,8 +62,11 @@ export type CockpitOnsiteSetupValues = {
   ipv6PrimaryDns: string;
   ipv6SecondaryDns: string;
   ntpServerHostnames: string[];
+  httpProxyEnabled: boolean;
   proxyEntries: ProxyEntry[];
   proxyBypass: string;
+  httpProxyTestUrl: string;
+  httpProxyReachability: HttpProxyReachabilityState;
   flightControlEnrollmentEnabled: boolean;
   enrollmentCredentialsSource: EnrollmentCredentialsSource;
   existingCredentialId: string;
@@ -107,8 +112,11 @@ export const defaultCockpitOnsiteSetupValues: CockpitOnsiteSetupValues = {
   ipv6PrimaryDns: '',
   ipv6SecondaryDns: '',
   ntpServerHostnames: [''],
+  httpProxyEnabled: false,
   proxyEntries: [createEmptyProxyEntry('HTTP')],
   proxyBypass: 'localhost,127.0.0.1,::1',
+  httpProxyTestUrl: '',
+  httpProxyReachability: 'idle',
   flightControlEnrollmentEnabled: true,
   enrollmentCredentialsSource: 'existing',
   existingCredentialId: FIGMA_EXISTING_ENROLLMENT_CREDENTIALS[0]?.value ?? '',

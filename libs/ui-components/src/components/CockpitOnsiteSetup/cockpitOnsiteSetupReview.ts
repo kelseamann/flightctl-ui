@@ -1,19 +1,17 @@
 import { TFunction } from 'i18next';
 
 import { FIGMA_EXISTING_ENROLLMENT_CREDENTIALS } from './cockpitOnsiteSetupConstants';
-import { isIpAddressAvailabilityVerified } from './cockpitOnsiteSetupIpAddressAvailability';
-import { isServiceEndpointReachabilityVerified } from './cockpitOnsiteSetupCredentialReachability';
 import { getEffectiveDeviceAlias } from './cockpitOnsiteSetupLabels';
 import { getProxyReviewProtocolLabel } from './cockpitOnsiteSetupProxy';
 import { maskSecret } from './cockpitOnsiteSetupSummary';
-import { CockpitOnsiteSetupValues, LabelKeyValue, LabelMapping, ProxyEntry } from './types';
+import { CockpitOnsiteSetupValues, IpAddressAvailabilityState, LabelKeyValue, LabelMapping, ProxyEntry, ServiceEndpointReachabilityState } from './types';
 
 export type CockpitOnsiteSetupReviewItem = {
   id: string;
   label: string;
   value: string;
   testable?: boolean;
-  availabilityVerified?: boolean;
+  stepTestResult?: 'passed' | 'failed';
 };
 
 export type CockpitOnsiteSetupReviewSection = {
@@ -24,12 +22,34 @@ export type CockpitOnsiteSetupReviewSection = {
 
 const displayValue = (value: string, fallback: string): string => (value.trim() ? value.trim() : fallback);
 
+const getIpAddressStepTestResult = (state: IpAddressAvailabilityState): 'passed' | 'failed' | undefined => {
+  if (state === 'success') {
+    return 'passed';
+  }
+  if (state === 'formatError' || state === 'conflict') {
+    return 'failed';
+  }
+  return undefined;
+};
+
+const getServiceEndpointStepTestResult = (
+  state: ServiceEndpointReachabilityState,
+): 'passed' | 'failed' | undefined => {
+  if (state === 'success') {
+    return 'passed';
+  }
+  if (state === 'authFailed' || state === 'unreachable') {
+    return 'failed';
+  }
+  return undefined;
+};
+
 const pushItem = (
   items: CockpitOnsiteSetupReviewItem[],
   id: string,
   label: string,
   value: string,
-  options?: { testable?: boolean; omitIfEmpty?: boolean; availabilityVerified?: boolean },
+  options?: { testable?: boolean; omitIfEmpty?: boolean; stepTestResult?: 'passed' | 'failed' },
   emptyFallback = '—',
 ): void => {
   const trimmed = value.trim();
@@ -41,7 +61,7 @@ const pushItem = (
     label,
     value: displayValue(value, emptyFallback),
     testable: options?.testable && Boolean(trimmed),
-    availabilityVerified: options?.availabilityVerified && Boolean(trimmed),
+    stepTestResult: options?.stepTestResult,
   });
 };
 
@@ -80,7 +100,6 @@ const appendProxyReviewItems = (
 
   pushItem(items, `${prefix}-proxy-status`, getProxyReviewProtocolLabel(entry.protocol, t), t('Configured'));
   pushItem(items, `${prefix}-proxy-hostname`, t('Proxy Hostname'), entry.hostname, {
-    testable: true,
     omitIfEmpty: true,
   });
   pushItem(items, `${prefix}-proxy-port`, t('Port'), entry.port, { omitIfEmpty: true });
@@ -98,17 +117,17 @@ const buildNetworkReviewSection = (values: CockpitOnsiteSetupValues, t: TFunctio
   if (values.ipv4Mode === 'static') {
     pushItem(items, 'ipv4-address', t('IPv4 Address'), values.ipv4Address, {
       testable: true,
-      availabilityVerified: isIpAddressAvailabilityVerified(values.ipv4AddressAvailability),
+      stepTestResult: getIpAddressStepTestResult(values.ipv4AddressAvailability),
     });
     pushItem(items, 'ipv4-subnet', t('Subnet Mask'), values.ipv4SubnetMask);
-    pushItem(items, 'ipv4-gateway', t('Gateway IP'), values.ipv4Gateway, { testable: true });
+    pushItem(items, 'ipv4-gateway', t('Gateway IP'), values.ipv4Gateway);
   }
 
   if (values.ipv4Mode !== 'disabled') {
     pushItem(items, 'ipv4-dns-mode', t('IPv4 DNS Configuration'), values.ipv4AutoDns ? t('Automatic') : t('Manual'));
     if (!values.ipv4AutoDns) {
-      pushItem(items, 'ipv4-primary-dns', t('Primary Server'), values.ipv4PrimaryDns, { testable: true });
-      pushItem(items, 'ipv4-secondary-dns', t('Secondary Server'), values.ipv4SecondaryDns, { testable: true });
+      pushItem(items, 'ipv4-primary-dns', t('Primary Server'), values.ipv4PrimaryDns);
+      pushItem(items, 'ipv4-secondary-dns', t('Secondary Server'), values.ipv4SecondaryDns);
     }
   }
 
@@ -117,16 +136,16 @@ const buildNetworkReviewSection = (values: CockpitOnsiteSetupValues, t: TFunctio
   if (values.ipv6Mode === 'static') {
     pushItem(items, 'ipv6-address', t('IPv6 Address'), values.ipv6Address, {
       testable: true,
-      availabilityVerified: isIpAddressAvailabilityVerified(values.ipv6AddressAvailability),
+      stepTestResult: getIpAddressStepTestResult(values.ipv6AddressAvailability),
     });
-    pushItem(items, 'ipv6-gateway', t('Gateway IP'), values.ipv6Gateway, { testable: true });
+    pushItem(items, 'ipv6-gateway', t('Gateway IP'), values.ipv6Gateway);
   }
 
   if (values.ipv6Mode !== 'disabled') {
     pushItem(items, 'ipv6-dns-mode', t('IPv6 DNS Configuration'), values.ipv6AutoDns ? t('Automatic') : t('Manual'));
     if (!values.ipv6AutoDns) {
-      pushItem(items, 'ipv6-primary-dns', t('Primary Server'), values.ipv6PrimaryDns, { testable: true });
-      pushItem(items, 'ipv6-secondary-dns', t('Secondary Server'), values.ipv6SecondaryDns, { testable: true });
+      pushItem(items, 'ipv6-primary-dns', t('Primary Server'), values.ipv6PrimaryDns);
+      pushItem(items, 'ipv6-secondary-dns', t('Secondary Server'), values.ipv6SecondaryDns);
     }
   }
 
@@ -148,15 +167,23 @@ const buildNetworkServicesReviewSection = (
     });
   }
 
-  values.proxyEntries.forEach((entry, index) => {
-    appendProxyReviewItems(items, entry, index, t);
-  });
-
-  if (values.proxyEntries.some((entry) => entry.hostname.trim())) {
-    pushItem(items, 'proxy-bypass', t('Bypass'), values.proxyBypass, { testable: true });
+  if (values.httpProxyEnabled) {
+    values.proxyEntries.forEach((entry, index) => {
+      appendProxyReviewItems(items, entry, index, t);
+    });
   }
 
-  if (!values.proxyEntries.some((entry) => entry.hostname.trim())) {
+  if (values.httpProxyEnabled && values.proxyEntries.some((entry) => entry.hostname.trim())) {
+    pushItem(items, 'proxy-bypass', t('Bypass'), values.proxyBypass);
+  }
+
+  if (values.httpProxyEnabled) {
+    pushItem(items, 'http-proxy-test-url', t('Internet test URL'), values.httpProxyTestUrl, {
+      omitIfEmpty: true,
+    });
+  }
+
+  if (!values.httpProxyEnabled) {
     pushItem(items, 'proxy-none', t('HTTP proxy'), t('No proxy configured'));
   }
 
@@ -179,15 +206,15 @@ const buildEnrollmentReviewSection = (
       FIGMA_EXISTING_ENROLLMENT_CREDENTIALS.find((option) => option.value === values.existingCredentialId)?.label ??
       values.existingCredentialId;
     pushItem(items, 'existing-credential', t('Credential'), credentialLabel);
-    pushItem(items, 'flight-control-server', t('Flight Control server'), values.serviceEndpoint, {
+    pushItem(items, 'flight-control-server', t('Enrollment credentials'), values.serviceEndpoint, {
       testable: true,
-      availabilityVerified: isServiceEndpointReachabilityVerified(values.serviceEndpointReachability),
+      stepTestResult: getServiceEndpointStepTestResult(values.serviceEndpointReachability),
     });
   } else if (values.enrollmentCredentialsSource === 'new') {
     pushItem(items, 'credential-source', t('Credentials'), t('Add a new credential'));
-    pushItem(items, 'flight-control-server', t('Flight Control server'), values.serviceEndpoint, {
+    pushItem(items, 'flight-control-server', t('Enrollment credentials'), values.serviceEndpoint, {
       testable: true,
-      availabilityVerified: isServiceEndpointReachabilityVerified(values.serviceEndpointReachability),
+      stepTestResult: getServiceEndpointStepTestResult(values.serviceEndpointReachability),
     });
     pushItem(
       items,
@@ -215,7 +242,7 @@ const isMappingRowComplete = (row: LabelMapping): boolean =>
 const buildLabelsReviewSection = (values: CockpitOnsiteSetupValues, t: TFunction): CockpitOnsiteSetupReviewSection => {
   const items: CockpitOnsiteSetupReviewItem[] = [];
 
-  pushItem(items, 'hostname', t('Hostname'), values.hostname, { testable: true });
+  pushItem(items, 'hostname', t('Hostname'), values.hostname);
   pushItem(items, 'alias', t('Alias'), getEffectiveDeviceAlias(values));
 
   const customLabels = values.customLabels.filter(isLabelRowComplete);

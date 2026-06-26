@@ -3,9 +3,7 @@ import { Bullseye, Spinner } from '@patternfly/react-core';
 import { Navigate } from 'react-router-dom';
 
 import { CockpitInterfaceShell } from '../CockpitShell';
-import { useFetch } from '../../hooks/useFetch';
 import { UX_BRANCH_EDM_3710, UX_BRANCH_PARAM, useUxBranch } from '../../hooks/useUxBranch';
-import { isDevMockApi } from '../../utils/devMock';
 import CockpitOnsiteSetupWizard from './CockpitOnsiteSetupWizard';
 import { getDevicesPendingApprovalUrl, returnToDevicesPendingApproval } from './cockpitOnsiteSetupReturn';
 
@@ -18,23 +16,15 @@ const getDevicesUrl = (): string => {
 
 const CockpitOnsiteSetupPage = () => {
   const { isFirstBootCustomizationBranch } = useUxBranch();
-  const { post } = useFetch();
   const [dismissed, setDismissed] = React.useState(false);
 
   const handleDismiss = React.useCallback(() => {
     setDismissed(true);
   }, []);
 
-  const handleEnrollmentSuccess = React.useCallback(async () => {
-    if (isDevMockApi()) {
-      try {
-        await post('enrollmentrequests', {});
-      } catch {
-        // Prototype flow still returns to Devices if mock POST fails.
-      }
-    }
+  const handleEnrollmentSuccess = React.useCallback(() => {
     returnToDevicesPendingApproval(getDevicesPendingApprovalUrl(), handleDismiss);
-  }, [handleDismiss, post]);
+  }, [handleDismiss]);
 
   if (!isFirstBootCustomizationBranch) {
     return <Navigate to={getDevicesUrl()} replace />;
