@@ -1,33 +1,32 @@
 import * as React from 'react';
-import { Wizard, WizardStep, WizardStepType } from '@patternfly/react-core';
+import { Wizard, WizardStep } from '@patternfly/react-core';
 
 import { useTranslation } from '../../hooks/useTranslation';
 import { isDevMockApi } from '../../utils/devMock';
 import { isWizardStepDisabled } from '../../utils/wizards';
 import CockpitOnsiteSetupWizardFooter from './CockpitOnsiteSetupWizardFooter';
+import CockpitOnsiteSetupWizardNav from './CockpitOnsiteSetupWizardNav';
 import { getCockpitOnsiteSetupInitialValues } from './cockpitOnsiteSetupInitialValues';
 import { COCKPIT_ONSITE_SETUP_NAV_STEP_ORDER } from './cockpitOnsiteSetupConstants';
 import {
   isConfirmationStepValid,
   isEnrollmentStepValid,
-  isEntryStepValid,
-  isGeneralStepValid,
+  isLabelsStepValid,
+  isNetworkServicesStepValid,
   isNetworkStepValid,
-  isReviewStepValid,
 } from './cockpitOnsiteSetupValidation';
 import CockpitOnsiteSetupConfirmationStep from './steps/CockpitOnsiteSetupConfirmationStep';
 import CockpitOnsiteSetupEnrollmentStep from './steps/CockpitOnsiteSetupEnrollmentStep';
-import CockpitOnsiteSetupEntryStep from './steps/CockpitOnsiteSetupEntryStep';
-import CockpitOnsiteSetupGeneralStep from './steps/CockpitOnsiteSetupGeneralStep';
+import CockpitOnsiteSetupLabelsStep from './steps/CockpitOnsiteSetupLabelsStep';
+import CockpitOnsiteSetupNetworkServicesStep from './steps/CockpitOnsiteSetupNetworkServicesStep';
 import CockpitOnsiteSetupNetworkStep from './steps/CockpitOnsiteSetupNetworkStep';
-import CockpitOnsiteSetupReviewStep from './steps/CockpitOnsiteSetupReviewStep';
-import { CockpitOnsiteSetupValues, EnrollmentOutcome } from './types';
+import { CockpitOnsiteSetupValues, EnrollmentFailureCode, EnrollmentOutcome } from './types';
 
 const NAV_STEP_ORDER = [...COCKPIT_ONSITE_SETUP_NAV_STEP_ORDER];
 
 type CockpitOnsiteSetupWizardProps = {
   onCancel: () => void;
-  onEnrollmentSuccess: (values: CockpitOnsiteSetupValues) => void;
+  onEnrollmentSuccess: (values: CockpitOnsiteSetupValues) => void | Promise<void>;
 };
 
 const CockpitOnsiteSetupWizard = ({ onCancel, onEnrollmentSuccess }: CockpitOnsiteSetupWizardProps) => {
@@ -35,9 +34,7 @@ const CockpitOnsiteSetupWizard = ({ onCancel, onEnrollmentSuccess }: CockpitOnsi
   const [values, setValues] = React.useState<CockpitOnsiteSetupValues>(() => getCockpitOnsiteSetupInitialValues());
   const [enrollmentOutcome, setEnrollmentOutcome] = React.useState<EnrollmentOutcome>('idle');
   const [deviceConnected, setDeviceConnected] = React.useState(false);
-  const [hasStartedEnrollment, setHasStartedEnrollment] = React.useState(false);
-  const [currentStep, setCurrentStep] = React.useState<WizardStepType | undefined>();
-  const hasCompletedRef = React.useRef(false);
+  const [enrollmentFailureCode, setEnrollmentFailureCode] = React.useState<EnrollmentFailureCode | undefined>();
 
   const updateValues = (patch: Partial<CockpitOnsiteSetupValues>) => {
     setValues((current) => ({ ...current, ...patch }));
@@ -45,16 +42,14 @@ const CockpitOnsiteSetupWizard = ({ onCancel, onEnrollmentSuccess }: CockpitOnsi
 
   const isStepValid = (stepId: string): boolean => {
     switch (stepId) {
-      case 'entry':
-        return isEntryStepValid(values);
-      case 'general':
-        return isGeneralStepValid(values);
       case 'network':
         return isNetworkStepValid(values);
+      case 'network-services':
+        return isNetworkServicesStepValid(values);
       case 'enrollment':
         return isEnrollmentStepValid(values);
-      case 'review':
-        return isReviewStepValid(values);
+      case 'labels':
+        return isLabelsStepValid(values);
       case 'confirmation':
         return isConfirmationStepValid(values);
       default:
@@ -68,12 +63,6 @@ const CockpitOnsiteSetupWizard = ({ onCancel, onEnrollmentSuccess }: CockpitOnsi
     }
     const ids: string[] = [];
     for (const id of NAV_STEP_ORDER) {
-      if (id === 'confirmation') {
-        if (hasStartedEnrollment) {
-          ids.push(id);
-        }
-        break;
-      }
       if (isStepValid(id)) {
         ids.push(id);
       } else {
@@ -81,102 +70,87 @@ const CockpitOnsiteSetupWizard = ({ onCancel, onEnrollmentSuccess }: CockpitOnsi
       }
     }
     return ids;
-  }, [values, hasStartedEnrollment]);
+    // isStepValid is derived from values; listing it would recreate each render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [values]);
 
   const stepProps = { values, onChange: updateValues };
 
-  const renderStep = (stepId: string, content: React.ReactNode) => {
-    if (!currentStep || currentStep.id === stepId) {
-      return content;
-    }
-    return null;
-  };
-
   const handleStartEnrollment = React.useCallback(() => {
-    setHasStartedEnrollment(true);
     setEnrollmentOutcome('running');
     setDeviceConnected(false);
+    setEnrollmentFailureCode(undefined);
   }, []);
 
-  const handleEnrollmentComplete = React.useCallback((success: boolean, connected: boolean) => {
-    setEnrollmentOutcome(success ? 'success' : 'failure');
-    setDeviceConnected(connected);
-  }, []);
+  const handleEnrollmentComplete = React.useCallback(
+    (success: boolean, connected: boolean, failureCode?: EnrollmentFailureCode) => {
+      setEnrollmentOutcome(success ? 'success' : 'failure');
+      setDeviceConnected(connected);
+      setEnrollmentFailureCode(failureCode);
+    },
+    [],
+  );
 
-  React.useEffect(() => {
-    if (enrollmentOutcome !== 'success' || hasCompletedRef.current) {
-      return;
-    }
-    hasCompletedRef.current = true;
-    const timer = window.setTimeout(() => {
-      onEnrollmentSuccess(values);
-    }, 1200);
-    return () => window.clearTimeout(timer);
-  }, [enrollmentOutcome, onEnrollmentSuccess, values]);
+  const finishEnrollment = React.useCallback(() => {
+    void onEnrollmentSuccess(values);
+  }, [onEnrollmentSuccess, values]);
 
   return (
     <Wizard
-      title={t('System onboarding')}
+      height="100%"
+      title={t('First-boot device onboarding')}
       onClose={onCancel}
-      onStepChange={(_event, step) => setCurrentStep(step)}
+      nav={(isNavExpanded) => <CockpitOnsiteSetupWizardNav isNavExpanded={isNavExpanded} />}
       footer={
         <CockpitOnsiteSetupWizardFooter
           isStepValid={isStepValid}
+          enrollmentOutcome={enrollmentOutcome}
           onStartEnrollment={handleStartEnrollment}
+          onFinishEnrollment={finishEnrollment}
           onCancel={onCancel}
         />
       }
     >
-      <WizardStep name={t('Onboarding')} id="entry">
-        {renderStep('entry', <CockpitOnsiteSetupEntryStep {...stepProps} />)}
+      <WizardStep name={t('Network')} id="network">
+        <CockpitOnsiteSetupNetworkStep {...stepProps} />
       </WizardStep>
 
       <WizardStep
-        name={t('General information')}
-        id="general"
-        isDisabled={isWizardStepDisabled('general', NAV_STEP_ORDER, validStepIds)}
+        name={t('Network services')}
+        id="network-services"
+        isDisabled={isWizardStepDisabled('network-services', NAV_STEP_ORDER, validStepIds)}
       >
-        {renderStep('general', <CockpitOnsiteSetupGeneralStep {...stepProps} />)}
+        <CockpitOnsiteSetupNetworkServicesStep {...stepProps} />
       </WizardStep>
 
       <WizardStep
-        name={t('Network configurations')}
-        id="network"
-        isDisabled={isWizardStepDisabled('network', NAV_STEP_ORDER, validStepIds)}
-      >
-        {renderStep('network', <CockpitOnsiteSetupNetworkStep {...stepProps} />)}
-      </WizardStep>
-
-      <WizardStep
-        name={t('Service enrollment')}
+        name={t('Enrollment')}
         id="enrollment"
         isDisabled={isWizardStepDisabled('enrollment', NAV_STEP_ORDER, validStepIds)}
       >
-        {renderStep('enrollment', <CockpitOnsiteSetupEnrollmentStep {...stepProps} />)}
+        <CockpitOnsiteSetupEnrollmentStep {...stepProps} />
       </WizardStep>
 
       <WizardStep
-        name={t('Review and enroll')}
-        id="review"
-        isDisabled={isWizardStepDisabled('review', NAV_STEP_ORDER, validStepIds)}
+        name={t('Device labels')}
+        id="labels"
+        isDisabled={isWizardStepDisabled('labels', NAV_STEP_ORDER, validStepIds)}
       >
-        {renderStep('review', <CockpitOnsiteSetupReviewStep {...stepProps} />)}
+        <CockpitOnsiteSetupLabelsStep {...stepProps} />
       </WizardStep>
 
       <WizardStep
-        name={t('Confirmation')}
+        name={t('Apply and enroll')}
         id="confirmation"
         isDisabled={isWizardStepDisabled('confirmation', NAV_STEP_ORDER, validStepIds)}
       >
-        {renderStep(
-          'confirmation',
-          <CockpitOnsiteSetupConfirmationStep
-            {...stepProps}
-            enrollmentOutcome={enrollmentOutcome}
-            deviceConnected={deviceConnected}
-            onEnrollmentComplete={handleEnrollmentComplete}
-          />,
-        )}
+        <CockpitOnsiteSetupConfirmationStep
+          {...stepProps}
+          enrollmentOutcome={enrollmentOutcome}
+          deviceConnected={deviceConnected}
+          enrollmentFailureCode={enrollmentFailureCode}
+          onEnrollmentComplete={handleEnrollmentComplete}
+        />
       </WizardStep>
     </Wizard>
   );

@@ -23,10 +23,10 @@ import {
   getEnrollmentFirstBootCustomizationStatus,
 } from '../../utils/firstBootCustomization';
 import {
+  RHEM_REPORTING_START_STEP,
   getActiveJourneyStepIndex,
   getJourneyStepHelperText,
   getOnboardingJourneySteps,
-  RHEM_REPORTING_START_STEP,
 } from '../../utils/onboardingJourney';
 
 type OnboardingJourneyOverviewCardProps = {

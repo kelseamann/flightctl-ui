@@ -20,8 +20,11 @@ This file orients AI tools to the flightctl-ui repo layout and conventions. The 
 
 ## UX work
 
-- **Alerts:** Do not add `Alert` components or dismissible info banners for UX changes unless the user explicitly requests them. See `.cursor/rules/ux-no-proactive-alerts.mdc`.
-- **Cockpit / first-connect onboarding prototype:** Tracked in Jira [EDM-3710](https://redhat.atlassian.net/browse/EDM-3710). Use the masthead **Branch** switcher or `?branch=EDM-3710` (not `EDM-3227`). Onsite wizard route: `/onsite-setup?branch=EDM-3710`. Put UX review comments on **EDM-3710**; EDM-3227 is the backend epic.
+- **Alerts and warnings:** Prefer helper text for tips; use inline warnings only for blocking states or real errors. See `.cursor/rules/ux-no-proactive-alerts.mdc` and `.cursor/rules/invalid-default-inline-warning.mdc`.
+- **Blocking default state:** If the user cannot proceed until they fix a configuration, start them in that state and show an inline warning explaining how to resolve it. See `.cursor/rules/invalid-default-inline-warning.mdc`.
+- **Optional features (Cockpit onsite):** On/off `Switch` (default off) in an always-bordered `Card`, with progressive disclosure for nested choices and fields. Required radio groups use `RadioChoiceCard` with fields inline below each option. See `.cursor/rules/optional-feature-switch.mdc`.
+- **Repeatable FormGroup rows:** Minus on the right; first row clears, later rows remove. See `.cursor/rules/repeatable-form-group-rows.mdc`.
+- **Cockpit / first-connect onboarding prototype:** Tracked in Jira [EDM-3710](https://redhat.atlassian.net/browse/EDM-3710). Use the masthead **Branch** switcher or `?branch=EDM-3710` (not `EDM-3227`). Onsite wizard route: `/onsite-setup?branch=EDM-3710`. Put UX review comments on **EDM-3710**; EDM-3227 is the backend epic. Wizard UX patterns: `.cursor/rules/cockpit-onsite-wizard-design-spec.mdc`.
 
 ## Conventions and assumptions
 

@@ -1,43 +1,127 @@
-export type NetworkConnectionType = 'ethernet' | 'wifi' | 'other';
+import { FIGMA_EXISTING_ENROLLMENT_CREDENTIALS } from './cockpitOnsiteSetupConstants';
 
-export type EnrollmentCredentialMode = 'token' | 'username_password';
+export type Ipv4Mode = 'dhcpv4' | 'static' | 'disabled';
+
+export type Ipv6Mode = 'dhcpv6' | 'static' | 'disabled';
+
+export type VlanMode = 'none' | 'enter';
+
+export type ProxyProtocolKind = 'HTTP' | 'HTTPS' | 'HTTP_AND_HTTPS';
+
+export type ProxyEntry = {
+  protocol: ProxyProtocolKind;
+  hostname: string;
+  port: string;
+  username: string;
+  password: string;
+};
+
+export type EnrollmentCredentialsSource = 'existing' | 'new';
+
+export type AuthenticationMethod = 'token' | 'username_password';
 
 export type EnrollmentOutcome = 'idle' | 'running' | 'success' | 'failure';
 
+export type EnrollmentFailureCode = 2 | 3 | 4;
+
+export type LabelKeyValue = {
+  key: string;
+  value: string;
+};
+
+export type LabelMapping = {
+  key: string;
+  systemInfoField: string;
+};
+
+export type AliasMode = 'hostname' | 'custom';
+
+export type IpAddressAvailabilityState = 'idle' | 'success' | 'formatError' | 'conflict';
+
+export type ServiceEndpointReachabilityState = 'idle' | 'success' | 'authFailed' | 'unreachable';
+
 export type CockpitOnsiteSetupValues = {
-  serviceName: string;
-  hostname: string;
-  labels: string;
-  description: string;
-  networkConnectionType: NetworkConnectionType;
+  selectedNetworkInterface: string;
+  vlanMode: VlanMode;
+  vlanId: string;
+  ipv4Mode: Ipv4Mode;
+  ipv4AutoDns: boolean;
   ipv4Address: string;
-  dnsServers: string;
+  ipv4AddressAvailability: IpAddressAvailabilityState;
+  ipv4SubnetMask: string;
   ipv4Gateway: string;
-  ntpServer: string;
-  httpProxies: string[];
-  flightControlEnabled: boolean;
-  flightControlEndpoint: string;
-  enrollmentCredentialMode: EnrollmentCredentialMode;
+  ipv4PrimaryDns: string;
+  ipv4SecondaryDns: string;
+  ipv6Mode: Ipv6Mode;
+  ipv6AutoDns: boolean;
+  ipv6Address: string;
+  ipv6AddressAvailability: IpAddressAvailabilityState;
+  ipv6Gateway: string;
+  ipv6PrimaryDns: string;
+  ipv6SecondaryDns: string;
+  ntpServerHostnames: string[];
+  proxyEntries: ProxyEntry[];
+  proxyBypass: string;
+  flightControlEnrollmentEnabled: boolean;
+  enrollmentCredentialsSource: EnrollmentCredentialsSource;
+  existingCredentialId: string;
+  serviceEndpoint: string;
+  serviceEndpointFromCredential: boolean;
+  serviceEndpointReachability: ServiceEndpointReachabilityState;
+  authenticationMethod: AuthenticationMethod | '';
   flightControlToken: string;
   flightControlUsername: string;
   flightControlPassword: string;
+  hostname: string;
+  aliasMode: AliasMode;
+  deviceAlias: string;
+  customLabels: LabelKeyValue[];
+  labelMappings: LabelMapping[];
 };
 
+export const createEmptyProxyEntry = (protocol: ProxyProtocolKind = 'HTTP'): ProxyEntry => ({
+  protocol,
+  hostname: '',
+  port: '',
+  username: '',
+  password: '',
+});
+
 export const defaultCockpitOnsiteSetupValues: CockpitOnsiteSetupValues = {
-  serviceName: 'Device Onboarding',
-  hostname: 'localhost',
-  labels: '',
-  description: '',
-  networkConnectionType: 'ethernet',
-  ipv4Address: '192.168.1.50',
-  dnsServers: '192.168.1.1',
-  ipv4Gateway: '192.168.1.1',
-  ntpServer: '',
-  httpProxies: [''],
-  flightControlEnabled: true,
-  flightControlEndpoint: '',
-  enrollmentCredentialMode: 'token',
+  selectedNetworkInterface: 'eth0',
+  vlanMode: 'none',
+  vlanId: '',
+  ipv4Mode: 'disabled',
+  ipv4AutoDns: true,
+  ipv4Address: '',
+  ipv4AddressAvailability: 'idle',
+  ipv4SubnetMask: '',
+  ipv4Gateway: '',
+  ipv4PrimaryDns: '',
+  ipv4SecondaryDns: '',
+  ipv6Mode: 'disabled',
+  ipv6AutoDns: true,
+  ipv6Address: '',
+  ipv6AddressAvailability: 'idle',
+  ipv6Gateway: '',
+  ipv6PrimaryDns: '',
+  ipv6SecondaryDns: '',
+  ntpServerHostnames: [''],
+  proxyEntries: [createEmptyProxyEntry('HTTP')],
+  proxyBypass: 'localhost,127.0.0.1,::1',
+  flightControlEnrollmentEnabled: true,
+  enrollmentCredentialsSource: 'existing',
+  existingCredentialId: FIGMA_EXISTING_ENROLLMENT_CREDENTIALS[0]?.value ?? '',
+  serviceEndpoint: FIGMA_EXISTING_ENROLLMENT_CREDENTIALS[0]?.server ?? '',
+  serviceEndpointFromCredential: FIGMA_EXISTING_ENROLLMENT_CREDENTIALS.length > 0,
+  serviceEndpointReachability: 'idle',
+  authenticationMethod: '',
   flightControlToken: '',
   flightControlUsername: '',
   flightControlPassword: '',
+  hostname: '',
+  aliasMode: 'hostname',
+  deviceAlias: '',
+  customLabels: [{ key: '', value: '' }],
+  labelMappings: [{ key: '', systemInfoField: '' }],
 };

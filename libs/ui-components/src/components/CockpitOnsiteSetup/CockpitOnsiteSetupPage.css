@@ -1,15 +1,360 @@
-.fctl-cockpit-onsite-setup-page {
-  --pf-v6-c-page--BackgroundColor: var(--pf-t--global--background--color--secondary--default);
+html:has(.fctl-cockpit-onsite-setup-page),
+body:has(.fctl-cockpit-onsite-setup-page) {
+  height: 100%;
+  overflow: hidden;
+}
+
+.fctl-cockpit-onsite-setup-page.fctl-cockpit-interface-shell {
+  height: 100%;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .fctl-cockpit-onsite-setup-page .pf-v6-c-wizard {
-  max-width: 48rem;
+  --pf-v6-c-wizard--Height: 100%;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.fctl-cockpit-network-detected > .pf-v6-l-stack__item + .pf-v6-l-stack__item {
+.fctl-cockpit-onsite-setup-page .pf-v6-c-wizard__outer-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+@media (max-width: 61.999rem) {
+  .fctl-cockpit-onsite-setup-page .pf-v6-c-wizard__outer-wrap {
+    overflow: visible;
+  }
+}
+
+.fctl-cockpit-onsite-setup-page .pf-v6-c-wizard__inner-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fctl-cockpit-onsite-setup-page .pf-v6-c-wizard__main {
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.fctl-cockpit-onsite-setup-page .pf-v6-c-wizard__footer,
+.fctl-cockpit-onsite-setup-page .pf-v6-c-wizard__footer-wrapper {
+  flex-shrink: 0;
+}
+
+.fctl-cockpit-label-field-header-row {
+  display: flex;
+  gap: var(--pf-t--global--spacer--md);
+  margin-bottom: var(--pf-t--global--spacer--sm);
+}
+
+.fctl-cockpit-label-field-header-row__field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.fctl-cockpit-label-field-header-row__remove-spacer {
+  flex: 0 0 2.25rem;
+  width: 2.25rem;
+}
+
+.fctl-cockpit-label-field-row {
+  align-items: center;
+  display: flex;
+  gap: var(--pf-t--global--spacer--md);
+  margin-bottom: var(--pf-t--global--spacer--lg);
+}
+
+.fctl-cockpit-label-field-row:has(+ .fctl-cockpit-label-field-add-action) {
+  margin-bottom: 0;
+}
+
+.fctl-cockpit-label-field-add-action {
   margin-block-start: var(--pf-t--global--spacer--sm);
 }
 
-.fctl-cockpit-network-detected .pf-v6-c-card__body {
-  padding-block-start: 0;
+.fctl-cockpit-label-field-row__field {
+  flex: 1 1 0;
+  min-width: 0;
 }
+
+.fctl-cockpit-label-field-row__remove {
+  flex: 0 0 auto;
+}
+
+.fctl-cockpit-network-step__http-proxy-section {
+  padding-bottom: 12rem;
+}
+
+.fctl-cockpit-step-page-title + .fctl-cockpit-step-section-title,
+.fctl-cockpit-step-page-title + .fctl-cockpit-step-description,
+.fctl-cockpit-step-section-title + .fctl-cockpit-step-description {
+  margin-block-start: var(--pf-t--global--spacer--sm);
+}
+
+.fctl-cockpit-step-section-title + .fctl-form-group-field-stack {
+  margin-block-start: var(--pf-t--global--spacer--lg);
+}
+
+.fctl-cockpit-step-description {
+  color: var(--pf-t--global--text--color--subtle);
+}
+
+.fctl-cockpit-step-description--spaced {
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.fctl-cockpit-step-description--spaced-lg {
+  margin-block-end: var(--pf-t--global--spacer--lg);
+}
+
+.fctl-cockpit-step-subsection-title {
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.fctl-cockpit-network-step__http-proxy-section {
+  container-type: inline-size;
+}
+
+.fctl-cockpit-proxy-grid {
+  column-gap: var(--pf-t--global--spacer--md);
+  display: grid;
+  grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr) minmax(4.5rem, 6rem) 2.25rem;
+  row-gap: var(--pf-t--global--spacer--sm);
+}
+
+.fctl-cockpit-proxy-field-row {
+  display: contents;
+}
+
+.fctl-cockpit-proxy-field-header-row__cell,
+.fctl-cockpit-proxy-field-row__cell {
+  min-width: 0;
+}
+
+.fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--protocol {
+  align-self: end;
+  grid-column: 1;
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--hostname {
+  align-self: end;
+  grid-column: 2;
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--port {
+  align-self: end;
+  grid-column: 3;
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--username {
+  align-self: end;
+  grid-column: 1;
+  grid-row: calc(3 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--password {
+  align-self: end;
+  grid-column: 2 / 4;
+  grid-row: calc(3 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-header-row__remove-spacer {
+  grid-column: 4;
+  grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 5) / span 4;
+  width: 2.25rem;
+}
+
+.fctl-cockpit-proxy-field-row__cell--protocol:not(.fctl-cockpit-proxy-field-header-row__cell) {
+  grid-column: 1;
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-row__cell--hostname:not(.fctl-cockpit-proxy-field-header-row__cell) {
+  grid-column: 2;
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-row__cell--port:not(.fctl-cockpit-proxy-field-header-row__cell) {
+  grid-column: 3;
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-row__cell--username:not(.fctl-cockpit-proxy-field-header-row__cell) {
+  grid-column: 1;
+  grid-row: calc(4 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-row__cell--password:not(.fctl-cockpit-proxy-field-header-row__cell) {
+  grid-column: 2 / 4;
+  grid-row: calc(4 + var(--fctl-cockpit-proxy-entry-index) * 5);
+}
+
+.fctl-cockpit-proxy-field-row__remove {
+  align-self: center;
+  grid-column: 4;
+  grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 5) / span 3;
+  justify-self: center;
+}
+
+.fctl-cockpit-proxy-entry-divider {
+  grid-column: 1 / -1;
+  grid-row: calc(var(--fctl-cockpit-proxy-entry-index) * 5);
+  margin-block: var(--pf-t--global--spacer--md) 0;
+}
+
+.fctl-cockpit-proxy-grid + .fctl-cockpit-label-field-add-action {
+  margin-block-start: var(--pf-t--global--spacer--md);
+}
+
+@container (max-width: 35.999rem) {
+  .fctl-cockpit-proxy-grid {
+    grid-template-columns: minmax(0, 1fr) 2.25rem;
+  }
+
+  .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--protocol {
+    grid-column: 1;
+    grid-row: calc(1 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--hostname {
+    grid-column: 1;
+    grid-row: calc(3 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--port {
+    grid-column: 1;
+    grid-row: calc(5 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--username {
+    grid-column: 1;
+    grid-row: calc(7 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-header-row__cell.fctl-cockpit-proxy-field-row__cell--password {
+    grid-column: 1;
+    grid-row: calc(9 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-header-row__remove-spacer {
+    grid-column: 2;
+    grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 11) / span 9;
+  }
+
+  .fctl-cockpit-proxy-field-row__cell--protocol:not(.fctl-cockpit-proxy-field-header-row__cell) {
+    grid-column: 1;
+    grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-row__cell--hostname:not(.fctl-cockpit-proxy-field-header-row__cell) {
+    grid-column: 1;
+    grid-row: calc(4 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-row__cell--port:not(.fctl-cockpit-proxy-field-header-row__cell) {
+    grid-column: 1;
+    grid-row: calc(6 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-row__cell--username:not(.fctl-cockpit-proxy-field-header-row__cell) {
+    grid-column: 1;
+    grid-row: calc(8 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-row__cell--password:not(.fctl-cockpit-proxy-field-header-row__cell) {
+    grid-column: 1;
+    grid-row: calc(10 + var(--fctl-cockpit-proxy-entry-index) * 11);
+  }
+
+  .fctl-cockpit-proxy-field-row__remove {
+    align-self: start;
+    grid-column: 2;
+    grid-row: calc(2 + var(--fctl-cockpit-proxy-entry-index) * 11) / span 9;
+  }
+
+  .fctl-cockpit-proxy-entry-divider {
+    grid-column: 1 / -1;
+    grid-row: calc(var(--fctl-cockpit-proxy-entry-index) * 11);
+    margin-block: var(--pf-t--global--spacer--md) 0;
+  }
+}
+
+.fctl-cockpit-ipv4-address-input-group {
+  flex-wrap: wrap;
+}
+
+.fctl-cockpit-proxy-bypass {
+  margin-block-start: var(--pf-t--global--spacer--lg);
+}
+
+.fctl-cockpit-review-card__header {
+  padding-block-end: 0;
+}
+
+.fctl-cockpit-review-card .pf-v6-c-description-list__group {
+  align-items: center;
+}
+
+.fctl-optional-feature-switch__header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pf-t--global--spacer--sm);
+  justify-content: space-between;
+}
+
+.fctl-optional-feature-switch--expanded .fctl-optional-feature-switch__header {
+  margin-block-end: var(--pf-t--global--spacer--md);
+}
+
+.fctl-radio-choice-card__body,
+.fctl-optional-feature-switch__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-t--global--spacer--lg);
+}
+
+.fctl-optional-feature-switch__content {
+  padding-block-start: var(--pf-t--global--spacer--md);
+  border-block-start: var(--pf-t--global--border--width--regular) solid
+    var(--pf-t--global--border--color--default);
+}
+
+.fctl-cockpit-ip-protocol-warning {
+  margin-block-start: var(--pf-t--global--spacer--md);
+}
+
+.fctl-cockpit-review-apply-warning {
+  margin-block-start: 8px;
+  margin-block-end: var(--pf-t--global--spacer--lg);
+}
+
+.fctl-radio-choice-card__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-t--global--spacer--md);
+}
+
+.fctl-radio-revealed-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pf-t--global--spacer--lg);
+  padding-inline-start: var(--pf-t--global--spacer--2xl);
+}
+

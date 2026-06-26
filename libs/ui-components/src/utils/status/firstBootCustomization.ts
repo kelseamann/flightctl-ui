@@ -4,9 +4,7 @@ import { MinusCircleIcon } from '@patternfly/react-icons/dist/js/icons/minus-cir
 import { FirstBootCustomizationStatus } from '../firstBootCustomization';
 import { StatusItem } from './common';
 
-export const getFirstBootCustomizationStatusItems = (
-  t: TFunction,
-): StatusItem<FirstBootCustomizationStatus>[] => [
+export const getFirstBootCustomizationStatusItems = (t: TFunction): StatusItem<FirstBootCustomizationStatus>[] => [
   {
     id: FirstBootCustomizationStatus.Awaiting,
     label: t('Awaiting onsite customization'),

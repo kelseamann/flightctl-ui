@@ -106,7 +106,10 @@ export const getActiveJourneyStepIndex = (enrollmentRequest: EnrollmentRequest):
 
 export const getActiveJourneyStepIndexForDevice = (device: Device): number => {
   const customization = getDeviceFirstBootCustomizationStatus(device);
-  if (customization === FirstBootCustomizationStatus.Complete || customization === FirstBootCustomizationStatus.Skipped) {
+  if (
+    customization === FirstBootCustomizationStatus.Complete ||
+    customization === FirstBootCustomizationStatus.Skipped
+  ) {
     return 8;
   }
   return 7;
